@@ -98,19 +98,26 @@ An existing Uni3D checkpoint is optional: append `model.ckpt=/path/to/pytorch_mo
 
 Set `UNI3D_DATA_ROOT` to a directory containing the following prepared datasets. The loaders expect the research pipeline's **preprocessed formats**, not arbitrary raw dataset downloads. Data download and preprocessing scripts are not included.
 
+**Labeled data**
+
 | Dataset | Default subdirectory | Expected contents |
 | --- | --- | --- |
-| SpatialVID-HQ | `spatialvid/` | `data/train/SpatialVID_HQ_metadata.csv`, `videos/group_*/<id>.mp4`, and `annotations/group_*/<id>/{indexes.txt,poses.npy,intrinsics.npy}` |
 | ScanNet | `scannet/` | `train/<scene>/cameras.json`, `images/`, and `depths/` |
 | ScanNet++ | `scannetpp/` | `<scene>/dslr_undistort/` and/or `<scene>/iphone/`, including `cameras.json`, RGB, and depth files |
 | MegaDepth | `megadepth/` | `annotations/<scene>.json`, `images/`, and `depths/` with HDF5 depth |
 | BlendedMVS | `blendedmvs/` | `annotations/`, `images/`, and `depths/` with PFM depth |
 | StaticThings3D | `staticthings3d/` | `annotations/`, clean/final RGB variants under `images/`, and EXR depth under `depths/` |
+| CO3Dv2 | `co3d/` | Category/sequence RGB and geometric depth files; separate annotations under `co3d_annotations/<category>_train.jgz` |
+| Habitat | `habitat/` | `Habitat_all_scenes_train.txt`, `annotations/<sequence_with_slashes_replaced_by_underscores>.json`, and `<sequence>/<frame>_<camera>.jpeg` / `<frame>_<camera>_depth.exr` |
+
+**Unlabeled data** — used with image-synthesis supervision only (`generation_only: true`).
+
+| Dataset | Default subdirectory | Expected contents |
+| --- | --- | --- |
+| SpatialVID-HQ | `spatialvid/` | `data/train/SpatialVID_HQ_metadata.csv`, `videos/group_*/<id>.mp4`, and `annotations/group_*/<id>/{indexes.txt,poses.npy,intrinsics.npy}` |
 | MVImgNet | `mvimgnet/` | Category/sequence image directories; optional COLMAP files under `sparse/0/` |
 | DL3DV | `dl3dv/` | RGB frames under `<1K–11K>/<scene>/images_4/frame_*.png` or `frame_*.jpg`; legacy group `8k/` is also supported |
 | RealEstate10K | `realestate10k/` | `train/full_list.txt`, `train/metadata/<scene>.json`, and RGB images referenced by the metadata |
-| CO3Dv2 | `co3d/` | Category/sequence RGB and geometric depth files; separate annotations under `co3d_annotations/<category>_train.jgz` |
-| Habitat | `habitat/` | `Habitat_all_scenes_train.txt`, `annotations/<sequence_with_slashes_replaced_by_underscores>.json`, and `<sequence>/<frame>_<camera>.jpeg` / `<frame>_<camera>_depth.exr` |
 | EPIC-KITCHENS | `epickitchens/` | Extracted RGB frames under `<participant>/<sequence>/frame_*.jpg` |
 
 DL3DV uses RGB-only synthesis supervision (`generation_only: true`), with a sampling weight of 1000. Set `UNI3D_DL3DV_ROOT` to override its root. The loader retains sequences with at least 8 frames, samples with strides 4–10, and excludes scene IDs listed in `<root>/benchmark_scenes.txt` when that file is present.
