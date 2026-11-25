@@ -1,0 +1,198 @@
+# Uni3D training with labeled RGB-D data and unlabeled video sequences.
+# Default training settings target four GPUs with up to 24 views per sample.
+paths:
+  data: ${oc.env:UNI3D_DATA_ROOT,./data}
+  weights: ${oc.env:UNI3D_WEIGHTS_ROOT,./weights}
+name: final_train_stage1_dyn_highres_grogu
+output_dir: ${oc.env:UNI3D_OUTPUT_DIR,./outputs/final_train_stage1_dyn_highres}
+model:
+  pos_type: rope100
+  da3_size: giant
+  lvsm_d_model: 512
+  freeze_encoder: false
+  train_conf: false
+  da3_ckpt: ${oc.env:UNI3D_DA3_CKPT,${paths.weights}/da3_giant.safetensors}
+  lvsm_ckpt: ${oc.env:UNI3D_LVSM_CKPT,${paths.weights}/lvsm.pt}
+  lvsm_grad_checkpoint: true
+  encoder_grad_checkpoint: true
+  # Optional Uni3D weights; default initialization uses DA3 and LVSM only.
+  ckpt: null
+  dynamic_state_dim: 256
+  state_dropout: 0.5
+  predict_focal: true
+data:
+  random_resolution: true
+  aspect_ratio_range:
+  - 0.5
+  - 2.0
+  pixel_count_range:
+  - 100000
+  - 255000
+  patch_size: 14
+  num_resolution: 8
+  image_num_range:
+  - 6
+  - 24
+  max_img_per_gpu: 24
+  num_workers: 8
+  train_total_length: 10000000
+  augment_targets: false
+  train_datasets:
+  - cls: SpatialVIDVideoDataset
+    weight: 2000
+    kwargs:
+      frame_num: 12
+      generation_task: true
+      generation_only: true
+      num_target_views: 4
+      strides:
+      - 1
+      - 2
+      - 3
+      min_duration: 0.0
+      exclude_static_camera: false
+      data_root: ${oc.env:UNI3D_SPATIALVID_ROOT,${paths.data}/spatialvid}
+  - cls: ScannetDataset
+    weight: 1000
+    kwargs:
+      z_far: 0
+      frame_num: 12
+      aug_crop: 16
+      aug_focal: 0.9
+      generation_task: true
+      num_target_views: 4
+      data_root: ${oc.env:UNI3D_SCANNET_ROOT,${paths.data}/scannet}
+  - cls: ScanNetPPDataset
+    weight: 1000
+    kwargs:
+      z_far: 0
+      frame_num: 12
+      aug_crop: 16
+      aug_focal: 0.9
+      generation_task: true
+      num_target_views: 4
+      data_root: ${oc.env:UNI3D_SCANNETPP_ROOT,${paths.data}/scannetpp}
+      pairs_dir: ${paths.data}/dust3r_pairs/scannetpp_pairs
+  - cls: MegaDepthDataset
+    weight: 1000
+    kwargs:
+      z_far: 0
+      frame_num: 12
+      aug_crop: 16
+      aug_focal: 0.9
+      generation_task: true
+      num_target_views: 4
+      data_root: ${oc.env:UNI3D_MEGADEPTH_ROOT,${paths.data}/megadepth}
+      pairs_path: ${paths.data}/dust3r_pairs/megadepth_pairs.npz
+  - cls: BlendedMVSDataset
+    weight: 1000
+    kwargs:
+      z_far: 0
+      frame_num: 12
+      aug_crop: 16
+      aug_focal: 0.9
+      generation_task: true
+      num_target_views: 4
+      data_root: ${oc.env:UNI3D_BLENDEDMVS_ROOT,${paths.data}/blendedmvs}
+      pairs_path: ${paths.data}/dust3r_pairs/blendedmvs_pairs.npy
+      splits_dir: ${paths.data}/blendedmvs_splits
+  - cls: StaticThings3DDataset
+    weight: 1000
+    kwargs:
+      z_far: 0
+      frame_num: 12
+      aug_crop: 16
+      aug_focal: 0.9
+      generation_task: true
+      num_target_views: 4
+      data_root: ${oc.env:UNI3D_STATICTHINGS3D_ROOT,${paths.data}/staticthings3d}
+      pairs_path: ${paths.data}/dust3r_pairs/staticthings3d_pairs.npy
+  - cls: MVImgNetDataset
+    weight: 1000
+    kwargs:
+      z_far: 0
+      frame_num: 12
+      aug_crop: 16
+      aug_focal: 0.9
+      generation_task: true
+      generation_only: true
+      num_target_views: 4
+      data_root: ${oc.env:UNI3D_MVIMGNET_ROOT,${paths.data}/mvimgnet}
+  - cls: RealEstate10KDataset
+    weight: 1000
+    kwargs:
+      z_far: 0
+      frame_num: 12
+      aug_crop: 16
+      aug_focal: 0.9
+      generation_task: true
+      generation_only: true
+      num_target_views: 4
+      split: train
+      data_root: ${oc.env:UNI3D_REALESTATE10K_ROOT,${paths.data}/realestate10k}
+  - cls: CO3DV2Dataset
+    weight: 1000
+    kwargs:
+      z_far: 0
+      frame_num: 12
+      aug_crop: 16
+      aug_focal: 0.9
+      generation_task: true
+      num_target_views: 4
+      data_root: ${oc.env:UNI3D_CO3D_ROOT,${paths.data}/co3d}
+      annotation_root: ${oc.env:UNI3D_CO3D_ANNOTATIONS,${paths.data}/co3d_annotations}
+      depth_root: ${oc.env:UNI3D_CO3D_DEPTH,${paths.data}/co3d}
+  - cls: HabitatDataset
+    weight: 1000
+    kwargs:
+      z_far: 0
+      frame_num: 12
+      aug_crop: 16
+      aug_focal: 0.9
+      generation_task: true
+      generation_only: false
+      num_target_views: 4
+      data_root: ${oc.env:UNI3D_HABITAT_ROOT,${paths.data}/habitat}
+      split_file: ${oc.env:UNI3D_HABITAT_SPLIT,null}
+  - cls: EpicKitchensDataset
+    weight: 600
+    kwargs:
+      frame_num: 12
+      generation_task: true
+      generation_only: true
+      num_target_views: 4
+      strides: [15, 16, 17, 18, 19, 20]
+      min_frames: 24
+      data_root: ${oc.env:UNI3D_EPICKITCHENS_ROOT,${paths.data}/epickitchens}
+train:
+  num_epoch: 160
+  iters_per_epoch: 2000
+  micro_iters_per_epoch: 1000
+  base_seed: 666
+  random_seed: 1111
+  gradient_accumulation_steps: 4
+  clip_grad: 1.0
+  model_dtype: bf16
+  use_gt_cameras: false
+  video_cam_loss_weight: 0.0
+  distributed: fsdp
+  fsdp_cpu_offload: false
+loss:
+  nvs_weight: 1.0
+  nvs_l2_weight: 1.0
+  nvs_lpips_weight: 0.0
+  nvs_perceptual_weight: 0.5
+  perceptual_weights: ${oc.env:UNI3D_VGG_WEIGHTS,${paths.weights}/imagenet-vgg-verydeep-19.mat}
+optimizer:
+  lr: 5.0e-05
+  encoder_lr: 5.0e-06
+  lvsm_lr: 0.0004
+  weight_decay: 0.05
+  warmup_steps: 250
+  schedule: cosine
+  min_lr_ratio: 1.0e-05
+log:
+  ckpt_interval: 50
+  max_checkpoints: 3
+  print_freq: 5
+  resume: null
