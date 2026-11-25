@@ -15,6 +15,7 @@ from .common import get_rank
 _DATASET_MODULES = {
     "CO3DV2Dataset": "datasets.co3dv2_dataset",
     "MVImgNetDataset": "datasets.mvimgnet_dataset",
+    "DL3DVDataset": "datasets.dl3dv_dataset",
     "SpatialVIDVideoDataset": "datasets.spatialvid_video_dataset",
     "ScannetDataset": "datasets.scannet_dataset",
     "ScanNetPPDataset": "datasets.scannetpp_dataset",

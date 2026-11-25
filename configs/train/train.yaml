@@ -118,6 +118,16 @@ data:
       generation_only: true
       num_target_views: 4
       data_root: ${oc.env:UNI3D_MVIMGNET_ROOT,${paths.data}/mvimgnet}
+  - cls: DL3DVDataset
+    weight: 1000
+    kwargs:
+      frame_num: 12
+      generation_task: true
+      generation_only: true
+      num_target_views: 4
+      strides: [4, 5, 6, 7, 8, 9, 10]
+      min_frames: 8
+      data_root: ${oc.env:UNI3D_DL3DV_ROOT,${paths.data}/dl3dv}
   - cls: RealEstate10KDataset
     weight: 1000
     kwargs:
