@@ -32,11 +32,13 @@ python -m pip install -r requirements.txt
 
 ## Inference
 
-Run reconstruction and novel-view synthesis together:
+Download the [Uni3D checkpoint](https://huggingface.co/howard06/Uni3D/resolve/main/pytorch_model.bin) and run reconstruction and novel-view synthesis together:
 
 ```bash
+hf download howard06/Uni3D pytorch_model.bin --local-dir weights
+
 CUDA_VISIBLE_DEVICES=0 bash scripts/inference.sh \
-  --checkpoint /path/to/uni3d_checkpoint \
+  --checkpoint weights/pytorch_model.bin \
   --images /path/to/reference_images \
   --targets /path/to/target_images \
   --output outputs/inference
