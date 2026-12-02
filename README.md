@@ -4,7 +4,7 @@
 </h2>
 
 <p align="center">
-  <a href="https://hzhupku.github.io/">arXiv</a> &nbsp;|&nbsp;
+  <a href="https://arxiv.org/pdf/2612.02440">arXiv</a> &nbsp;|&nbsp;
   <a href="https://uni3d-proj.github.io/">Project Page</a>
 </p>
 
