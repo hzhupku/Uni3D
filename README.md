@@ -1,7 +1,7 @@
-<h1 align="center">
+<h2 align="center">
   Uni3D: Unified Multi-view Reconstruction and View Synthesis<br>
   for Scalable Visual Geometry Learning
-</h1>
+</h2>
 
 <p align="center">
   <a href="https://hzhupku.github.io/">arXiv</a> &nbsp;|&nbsp;
