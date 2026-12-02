@@ -186,6 +186,33 @@ CONFIG=/path/to/config.yaml PYTHON_BIN=/path/to/env/bin/python \
 
 Use `bash scripts/train.sh --help` to inspect launcher options.
 
+### Adding your own dataset
+
+Create `datasets/my_dataset.py` with a `MyDataset` class. For unlabeled RGB sequences, follow [DL3DVDataset](datasets/dl3dv_dataset.py): inherit from `RGBVideoDataset`, populate `self.sequences` and `self.num_imgs`, implement `_frame_path(scene, index)`, and call `_finish_scan()` after indexing. The base class handles frame sampling, image resizing, and the input/target split.
+
+For labeled data, follow [HabitatDataset](datasets/habitat_dataset.py): inherit from `BaseDataset` and implement `__len__()` and `_get_views(index, resolution, rng)`. Return `self.frame_num` view dictionaries containing an RGB PIL `img`, float32 `depthmap`, pixel-space `camera_intrinsics` (3×3), OpenCV camera-to-world `camera_pose` (4×4), and `dataset`, `label`, and `instance` identifiers. Depth and camera translations must use the same units. Use the provided `rng` and crop/resize helper to match `resolution` (width, height). The sampler changes `self.frame_num` per batch, so do not hard-code the number of views.
+
+Register the class in `_DATASET_MODULES` in [uni3d/training/data.py](uni3d/training/data.py):
+
+```python
+"MyDataset": "datasets.my_dataset",
+```
+
+Append an entry to `data.train_datasets` in [configs/train/train.yaml](configs/train/train.yaml):
+
+```yaml
+- cls: MyDataset
+  weight: 1000
+  kwargs:
+    data_root: /path/to/my_dataset
+    frame_num: 12
+    generation_task: true
+    generation_only: true
+    num_target_views: 4
+```
+
+Use `generation_only: true` for RGB-only synthesis supervision, or `false` when valid depth and camera labels are available. `weight` controls the dataset's relative sampling frequency. Then launch training with `bash scripts/train.sh` as usual.
+
 ### Checkpoints and resume
 
 Training writes the resolved configuration, epoch loss summaries, and checkpoints under `output_dir`:
